@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
 
       - name: Unzip project
         run: |
@@ -73,6 +73,16 @@ jobs:
             cp -r /tmp/lib lib
           fi
           sed -i 's/android:label="formfit"/android:label="FormFit"/' android/app/src/main/AndroidManifest.xml
+
+      - name: Disable Android lint (lint tool crash fix)
+        run: |
+          set -e
+          cd "$APP_DIR/android"
+          if [ -f build.gradle.kts ]; then
+            printf '\nsubprojects {\n    tasks.configureEach {\n        if (name.startsWith("lint")) {\n            enabled = false\n        }\n    }\n}\n' >> build.gradle.kts
+          else
+            printf '\nsubprojects {\n    tasks.configureEach { task ->\n        if (task.name.startsWith("lint")) {\n            task.enabled = false\n        }\n    }\n}\n' >> build.gradle
+          fi
 
       - name: Set up release signing
         if: env.KEYSTORE_BASE64 != ''
