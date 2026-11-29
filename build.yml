@@ -52,7 +52,7 @@ jobs:
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -99,8 +99,8 @@ jobs:
           set -e
           cd "$APP_DIR"
           flutter pub get
-          flutter build apk --release --build-number=${{ github.run_number }}
-          flutter build appbundle --release --build-number=${{ github.run_number }}
+          flutter build apk --release --no-shrink --build-number=${{ github.run_number }}
+          flutter build appbundle --release --no-shrink --build-number=${{ github.run_number }}
 
       - name: Collect outputs
         run: |
